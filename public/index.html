@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Распределение грузов · Транзит</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" width="36" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#315fee" />
+            <path d="M6 10h15v13H6zM23 14h4l4 5v4h-8z" fill="white" />
+            <circle cx="11" cy="25" r="2.5" fill="white" />
+            <circle cx="26" cy="25" r="2.5" fill="white" /></svg
+          >Транзит
+        </div>
+        <span class="subtitle">Управление перевозками</span>
+        <span class="profile"><i data-icon="user"></i> Кабинет администратора</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row heading">
+        <h1>Распределение грузов</h1>
+        <button class="primary" data-action="addTrip"><i data-icon="plus"></i>Добавить рейс</button>
+      </div>
+      <div id="error" role="alert"></div>
+      <div class="layout">
+        <aside class="card">
+          <h2>Рейсы <small id="count"></small></h2>
+          <label class="search"
+            ><i data-icon="search"></i
+            ><input
+              id="query"
+              type="search"
+              placeholder="Поиск по городу или ID"
+              aria-label="Поиск по городу или ID"
+          /></label>
+          <div id="list"></div>
+        </aside>
+        <section id="detail" class="card"></section>
+      </div>
+    </main>
+    <dialog>
+      <form>
+        <div class="row">
+          <h2 id="title"></h2>
+          <button type="button" class="icon" data-action="close" aria-label="Закрыть">
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <div id="fields"></div>
+        <div role="alert" id="warning"></div>
+        <footer>
+          <button type="button" data-action="close">Отмена</button
+          ><button class="primary" id="save">Сохранить</button>
+        </footer>
+      </form>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

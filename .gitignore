@@ -1,0 +1,6 @@
+*.sqlite*
+node_modules/
+ТРВП-006.pdf
+.env
+.idea/
+.vscode/
