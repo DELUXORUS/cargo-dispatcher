@@ -1,3 +1,4 @@
+import { createConsole } from '../sql/routes.js'
 import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -6,6 +7,7 @@ import { vehicles, destinations } from './catalog.js'
 const file = (name) => fileURLToPath(new URL('../' + name, import.meta.url))
 export function createApp(path = file('data.sqlite'), demo = true) {
   const db = openDatabase(path, demo)
+  const serveConsole = createConsole(db)
   const assets = new Map([
     ['/', 'html'],
     ['/style.css', 'css'],
@@ -20,6 +22,11 @@ export function createApp(path = file('data.sqlite'), demo = true) {
     try {
       const route = req.url.split('?')[0]
       const method = req.method
+      if (
+        method === 'GET' &&
+        (route === '/sql' || route === '/queries' || route.startsWith('/query/'))
+      )
+        return serveConsole(route, res)
       if (assets.has(route) && method === 'GET') {
         res.setHeader('Content-Type', 'text/' + assets.get(route) + '; charset=utf-8')
         return res.end(readFileSync(file('public' + (route === '/' ? '/index.html' : route))))

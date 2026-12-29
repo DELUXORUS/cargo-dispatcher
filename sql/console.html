@@ -1,4 +1,6 @@
-<!doctype html><meta charset="utf-8" /><title>SQLite — SQL-консоль</title
+<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1" /><meta
+  charset="utf-8"
+/><title>SQLite — SQL-консоль</title
 ><style>
   * {
     box-sizing: border-box;
@@ -103,17 +105,60 @@
     color: #64748b;
     margin-left: 20px;
   }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 12px 4%;
+    flex-wrap: wrap;
+  }
+  header span {
+    margin-left: auto;
+  }
+  #back {
+    font: 600 16px Segoe UI;
+    color: #ffda32;
+    text-decoration: none;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    padding: 8px 16px;
+  }
+  #back:hover,
+  #back:focus-visible,
+  #back:active {
+    background: #ffda32;
+    color: #162741;
+  }
+  @media (max-width: 800px) {
+    header span {
+      display: none;
+    }
+    header {
+      font-size: 14px;
+      gap: 12px;
+    }
+    textarea {
+      font-size: 15px;
+      padding: 10px;
+    }
+    button {
+      padding: 8px;
+      font-size: 14px;
+    }
+    #run {
+      margin: 0;
+    }
+  }
 </style>
 <header>
-  SQLite &nbsp; / &nbsp; data.sqlite &nbsp; / &nbsp; SQL-консоль<span
-    >● &nbsp; Подключено</span
-  >
+  <a id="back" href="/">← К рейсам</a> SQLite &nbsp; / &nbsp; data.sqlite &nbsp; / &nbsp;
+  SQL-консоль<span>● &nbsp; Подключено</span>
 </header>
 <main>
   <article>
     <nav>
-      <button id="q0">01 &nbsp; Рейсы и загрузка</button
-      ><button id="q1">02 &nbsp; Грузы</button
+      <button id="q0">01 &nbsp; Рейсы и загрузка</button><button id="q1">02 &nbsp; Грузы</button
       ><button id="run">▶ &nbsp; Выполнить SQL</button>
     </nav>
     <textarea readonly></textarea>
@@ -123,6 +168,7 @@
 </main>
 <script type="module">
   const $ = (s) => document.querySelector(s)
+  if (location.pathname === '/') $('#back').href = 'http://127.0.0.1:3106/'
   const sql = await fetch('/queries').then((r) => r.json())
   let selected
   function tab(i) {
@@ -154,8 +200,7 @@
       }
       $('#count').textContent = 'Строк: ' + rows.length
     } catch {
-      $('#count').textContent =
-        'Ошибка чтения. Проверьте запуск SQL-консоли и повторите запрос.'
+      $('#count').textContent = 'Ошибка чтения. Проверьте запуск SQL-консоли и повторите запрос.'
     } finally {
       $('#run').disabled = false
     }

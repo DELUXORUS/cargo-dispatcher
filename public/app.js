@@ -27,7 +27,7 @@ function escapeText(s) {
     .replaceAll('"', '&quot;')
 }
 let trips = [],
-  selected,
+  selected = sessionStorage.getItem('selectedTrip'),
   vehicles,
   destinations,
   timer
@@ -121,6 +121,7 @@ function truck(trip, capacity) {
 }
 
 function render() {
+  if (selected) sessionStorage.setItem('selectedTrip', selected)
   list()
   const trip = current()
   if (!trip) {

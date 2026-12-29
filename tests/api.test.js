@@ -110,3 +110,23 @@ test('Демонстрационные данные, SQL-запросы и до�
   const result = await fetch(url + '/api/trips', { method: 'POST', body: 'x'.repeat(70000) })
   assert.equal(result.status, 413)
 })
+
+test('Встроенная консоль показывает изменения в той же базе и отклоняет другие запросы', async (t) => {
+  const server = createApp(':memory:', false).listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const url = 'http://127.0.0.1:' + server.address().port
+  const get = async (path) => (await fetch(url + path)).json()
+  assert.match(await (await fetch(url + '/')).text(), /href="\/sql"/)
+  assert.match(await (await fetch(url + '/sql')).text(), /К рейсам/)
+  assert.equal((await get('/queries')).length, 2)
+  assert.deepEqual((await get('/query/0')).rows, [])
+  for (const [path, body] of [['trips', trip], ['cargo', cargo]]) {
+    const res = await fetch(url + '/api/' + path, { method: 'POST', body: JSON.stringify(body) })
+    assert.equal(res.status, 201)
+  }
+  assert.deepEqual((await get('/query/0')).rows, [['T-001', 'Казань', 'V-01', 1, 5]])
+  assert.deepEqual((await get('/query/1')).rows, [['C-001', 'Посуда', 5, 'T-001', 'Казань']])
+  assert.equal((await fetch(url + '/query/2')).status, 404)
+  assert.equal((await fetch(url + '/query/0', { method: 'POST' })).status, 404)
+})

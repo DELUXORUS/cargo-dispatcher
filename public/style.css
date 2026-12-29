@@ -541,3 +541,46 @@ footer {
     max-width: 95%;
   }
 }
+
+.sql-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--yellow);
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  text-decoration: none;
+  padding: 9px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sql-link:hover,
+.sql-link:focus-visible,
+.sql-link:active {
+  background: var(--yellow);
+  color: var(--ink);
+  border-color: var(--yellow);
+}
+@media (max-width: 1100px) {
+  header time {
+    display: none;
+  }
+  .sql-link {
+    margin-left: auto;
+  }
+  header .profile {
+    margin-left: 0;
+  }
+}
+@media (max-width: 900px) {
+  header .profile {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .sql-link {
+    font-size: 13px;
+    padding: 8px;
+  }
+}
