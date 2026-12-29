@@ -62,56 +62,106 @@ async function load() {
   }
 }
 
+function clock() {
+  const now = new Date()
+  $('time').textContent =
+    now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) +
+    '  /  ' +
+    now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+}
+clock()
+setInterval(clock, 10000)
+
 function list() {
   const query = $('#query').value.trim().toLowerCase()
   $('#count').textContent = trips.length
   $('#list').innerHTML =
     trips
-      .filter((b) => (b.destination + ' ' + b.id).toLowerCase().includes(query))
-      .map(
-        (b) =>
-          `<button class="item" data-action="select" data-id="${b.id}" aria-pressed="${selected === b.id}">
-      <i>${icon('truck')}</i><span>${escapeText(b.destination)}<small>${b.id} · ${used(b)} из ${vehicle(b).capacity} яч.</small></span>
-    </button>`,
-      )
-      .join('') || `<p>${trips.length ? 'Ничего не найдено' : 'Список пуст'}</p>`
+      .filter((t) => (t.destination + ' ' + t.id).toLowerCase().includes(query))
+      .map((t) => {
+        const car = vehicle(t)
+        return `<button class="item" data-action="select" data-id="${t.id}" aria-pressed="${selected === t.id}">
+ <span class="code">${t.id}</span><span class="city">${t.destination}</span>
+ <span class="model">${car.name}</span><span class="ratio">${used(t)} / ${car.capacity}</span>
+ <span class="meter"><i style="width:${(100 * used(t)) / car.capacity}%"></i></span></button>`
+      })
+      .join('') || '<p>' + (trips.length ? 'Ничего не найдено' : 'Список пуст') + '</p>'
 }
+
+// Каждая ячейка связана с грузом из таблицы.
+function truck(trip, capacity) {
+  const slots = trip.cargo.flatMap((r) => Array(r.size).fill(r))
+  const cols = capacity === 32 ? 16 : 8
+  const rows = capacity / cols
+  const w = 608 / cols,
+    h = 108 / rows
+  const cells = Array.from({ length: capacity }, (_, i) => {
+    const parcel = slots[i]
+    const x = 22 + (i % cols) * w,
+      y = 22 + Math.floor(i / cols) * h
+    return `<g ${parcel ? 'data-cargo="' + parcel.id + '"' : ''} class="slot ${parcel ? 'occupied' : ''}">
+ <title>${parcel ? parcel.id + ' · ' + escapeText(parcel.name) : 'Свободно'}</title>
+ <rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="2"/>
+ <text x="${x + w / 2}" y="${y + h / 2 + 5}" text-anchor="middle">${String(i + 1).padStart(2, '0')}</text></g>`
+  }).join('')
+  const wheels =
+    capacity === 32 ? [78, 130, 182, 570, 733] : capacity === 16 ? [95, 147, 733] : [113, 733]
+  return `<svg class="vehicle" viewBox="0 0 820 200" role="img" aria-label="Занято ${slots.length} из ${capacity} ячеек">
+ <path d="M0 192H820" stroke="#a9a99f"/>
+ <g stroke="#232521" stroke-width="3" stroke-linejoin="round" fill="#232521">
+ <path d="M20 136H781V165H23Z"/>
+ <path fill="#f3f2eb" d="M14 14H638V138H14Z"/>
+ <path fill="#ffda32" d="M647 139V23Q648 16 656 16H698Q722 17 734 38L750 58L773 105L786 110V155H763Q755 135 733 135Q711 135 702 155H647Z"/>
+ <path d="M693 56H744L765 102H693Z"/><path fill="#555a54" d="M701 60h14l20 38h-14Z" stroke="none"/>
+ <path fill="none" stroke-width="2" d="M648 46H738M685 47V146M690 112h14M751 105v20M656 62h19m-19 6h19m-19 6h19M773 94h8V76h-5"/>
+ <path fill="#fffdf3" d="M770 131h16v9h-16zM205 145h76v26h-76zM293 145h120v24H293zM312 145v24m82-24v24"/>
+ <path d="M765 149h28v15h-28zM10 144h18v14H10z"/>
+ ${wheels.map((x) => `<g transform="translate(${x} 168)"><circle r="23"/><circle fill="#faf9f2" r="13"/><circle r="6"/></g>`).join('')}
+ </g>${cells}</svg>`
+}
+
 function render() {
   list()
-  const b = current()
-  if (!b) {
+  const trip = current()
+  if (!trip) {
     $('#detail').innerHTML = '<p>Добавьте рейс, чтобы распределять грузы.</p>'
     return
   }
-  const load = used(b)
-  const car = vehicle(b),
-    limit = car.capacity
+  const car = vehicle(trip)
   $('#detail').innerHTML = `
-    <div class="summary row"><i>${icon('truck')}</i><div><h2>${escapeText(b.destination)}</h2><small>${b.id} · ${car.name} · ${car.type} (${car.id})</small></div>
-      ${action('editTrip', 'Изменить рейс', 'edit')}${action('deleteTrip', 'Удалить рейс', 'trash')}
-    </div>
-    <div class="workload">
-      <div class="row"><strong>Загрузка автомобиля</strong><span>${load} из ${limit} яч.</span></div>
-      <div class="bar" aria-hidden="true">${Array.from({ length: limit }, (_, i) => (i < load ? '<b></b>' : '<i></i>')).join('')}</div>
-      <small>${load === limit ? 'Автомобиль заполнен' : 'Свободно ' + (limit - load) + ' яч.'}</small>
-    </div>
-    <div class="requests row"><h2>Грузы <small>${b.cargo.length}</small></h2>
-    <button class="primary" data-action="add">${icon('plus')}Добавить груз</button></div>
-    ${
-      b.cargo.length
-        ? `<table><thead><tr><th>ID</th><th>Наименование</th><th>Размер</th><th>Действия</th></tr></thead>
-    <tbody>${b.cargo
-      .map(
-        (r) => `<tr>
-      <td>${r.id}</td><td><div class="address">${icon('box')}${escapeText(r.name)}</div></td>
-      <td><span class="level l${r.size >= 5 ? 5 : r.size}">${r.size} яч.</span></td>
-      <td>${action('edit', 'Изменить груз', 'edit', r.id)}${action('move', 'Перенести груз', 'move', r.id)}${action('delete', 'Удалить груз', 'trash', r.id)}</td>
-    </tr>`,
-      )
-      .join('')}</tbody></table>`
-        : '<p>В рейсе пока нет грузов.</p>'
-    }`
+ <div class="summary row"><div><div class="eyebrow">Рейс <b>${trip.id}</b></div><h2>${trip.destination}</h2></div>
+ <div class="actions">${action('editTrip', 'Изменить рейс', 'edit')}${action('deleteTrip', 'Удалить рейс', 'trash')}</div></div>
+ <div class="vehicle-info">${icon('truck')} <strong>${car.name}</strong> <span>${car.type} · ${car.id}</span></div>
+ <section class="loading">
+ <div class="row"><h3>Загрузка кузова</h3><span class="percent">${Math.round((used(trip) / car.capacity) * 100)}%</span></div>
+ ${truck(trip, car.capacity)}
+ <div class="legend"><span>Занято <b>${used(trip)} из ${car.capacity}</b></span><span>Свободно <b>${free(trip)}</b></span></div>
+ </section>
+ <div class="requests row"><h2>Грузы <small>${trip.cargo.length}</small></h2>
+ <button class="primary" data-action="add">${icon('plus')}Добавить груз</button></div>
+ ${
+   trip.cargo.length
+     ? `<table><thead><tr><th>ID</th><th>Наименование</th><th>Ячеек</th><th>Действия</th></tr></thead>
+ <tbody>${trip.cargo
+   .map(
+     (r) => `<tr data-cargo="${r.id}">
+ <td>${r.id}</td><td>${escapeText(r.name)}</td><td>${r.size}</td>
+ <td>${action('edit', 'Изменить груз', 'edit', r.id)}${action('move', 'Перенести груз', 'move', r.id)}${action('delete', 'Удалить груз', 'trash', r.id)}</td></tr>`,
+   )
+   .join('')}</tbody></table>`
+     : '<p>В рейсе пока нет грузов.</p>'
+ }`
 }
+
+function highlight(id) {
+  document
+    .querySelectorAll('[data-cargo]')
+    .forEach((el) => el.classList.toggle('highlight', el.dataset.cargo === id))
+}
+$('#detail').onpointerover = (e) => highlight(e.target.closest('[data-cargo]')?.dataset.cargo)
+$('#detail').onpointerleave = () => highlight()
+$('#detail').onfocusin = (e) => highlight(e.target.closest('[data-cargo]')?.dataset.cargo)
+$('#detail').onfocusout = () => highlight()
 
 function openForm(mode, id) {
   const trip = current()

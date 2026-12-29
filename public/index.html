@@ -9,28 +9,25 @@
   </head>
   <body>
     <header>
-      <div class="wrap row">
-        <div class="brand">
-          <svg viewBox="0 0 36 36" width="36" aria-hidden="true">
-            <rect width="36" height="36" rx="10" fill="#315fee" />
-            <path d="M6 10h15v13H6zM23 14h4l4 5v4h-8z" fill="white" />
-            <circle cx="11" cy="25" r="2.5" fill="white" />
-            <circle cx="26" cy="25" r="2.5" fill="white" /></svg
-          >Транзит
-        </div>
-        <span class="subtitle">Управление перевозками</span>
-        <span class="profile"><i data-icon="user"></i> Кабинет администратора</span>
+      <div class="brand">
+        <svg width="48" height="32" viewBox="0 0 48 32" fill="#ffda32" aria-hidden="true">
+          <path d="M1 3h34l-4 7H17L6 29H0l11-19H1zM21 13h8l-9 16h-8zM39 3h8L32 29h-8z" /></svg
+        >ТРАНЗИТ
       </div>
+      <h1>Распределение грузов</h1>
+      <time></time>
+      <span class="profile"><i data-icon="user"></i> Администратор</span>
     </header>
-    <main class="wrap">
-      <div class="row heading">
-        <h1>Распределение грузов</h1>
-        <button class="primary" data-action="addTrip"><i data-icon="plus"></i>Добавить рейс</button>
-      </div>
+    <main>
       <div id="error" role="alert"></div>
       <div class="layout">
         <aside class="card">
-          <h2>Рейсы <small id="count"></small></h2>
+          <div class="row">
+            <h2>Рейсы <small id="count"></small></h2>
+            <button class="primary" data-action="addTrip">
+              <i data-icon="plus"></i>Новый рейс
+            </button>
+          </div>
           <label class="search"
             ><i data-icon="search"></i
             ><input
